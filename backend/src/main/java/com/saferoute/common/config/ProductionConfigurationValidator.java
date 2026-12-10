@@ -1,5 +1,7 @@
 package com.saferoute.common.config;
 
+import com.saferoute.audit.service.AuditKmsClient;
+import com.saferoute.audit.service.DevLocalAuditKmsClient;
 import com.saferoute.auth.service.OtpProvider;
 import com.saferoute.notifications.service.DevMockSmsGatewayAdapter;
 import com.saferoute.notifications.service.SmsGatewayAdapter;
@@ -49,6 +51,8 @@ public class ProductionConfigurationValidator {
     private final boolean apiDocsEnabled;
     private final boolean swaggerUiEnabled;
     private final String rateLimitIdentifierHmacSecret;
+    private final AuditKmsClient auditKmsClient;
+    private final String graphhopperBaseUrl;
 
     public ProductionConfigurationValidator(
             String appEnvironment,
@@ -73,6 +77,43 @@ public class ProductionConfigurationValidator {
                 "prod-placeholder-rate-limit-secret-32-bytes!");
     }
 
+    public ProductionConfigurationValidator(
+            String appEnvironment,
+            String jwtSecret,
+            String tokenPepper,
+            String otpHmacPepper,
+            String outboxAesKeyBase64,
+            String fencingPeerAckSecret,
+            String auditPseudonymKeyBase64,
+            String auditKmsKeyUri,
+            boolean otpDevExpose,
+            String routingProvider,
+            String fencingDriver,
+            String fencingControlPlaneUrl,
+            String fencingAuthToken,
+            OtpProvider otpProvider,
+            SmsGatewayAdapter smsGatewayAdapter,
+            boolean cookieSecure,
+            boolean apiDocsEnabled,
+            boolean swaggerUiEnabled,
+            String rateLimitIdentifierHmacSecret) {
+        this(appEnvironment, jwtSecret, tokenPepper, otpHmacPepper, outboxAesKeyBase64,
+                fencingPeerAckSecret, auditPseudonymKeyBase64, auditKmsKeyUri, otpDevExpose,
+                routingProvider, fencingDriver, fencingControlPlaneUrl, fencingAuthToken,
+                otpProvider, smsGatewayAdapter, cookieSecure, apiDocsEnabled, swaggerUiEnabled,
+                rateLimitIdentifierHmacSecret,
+                new AuditKmsClient() {
+                    @Override public String providerName() { return "test-kms"; }
+                    @Override public boolean isLocalDevClient() { return false; }
+                    @Override public boolean isAvailable() { return true; }
+                    @Override public byte[] wrapDataKey(String u, byte[] k) { return k; }
+                    @Override public byte[] unwrapDataKey(String u, byte[] k) { return k; }
+                    @Override public KmsKeyMetadata rotateKey(String u, String id) { return new KmsKeyMetadata(id, "v1", true, true); }
+                    @Override public void revokeKey(String u, String id) {}
+                },
+                "http://graphhopper:8989");
+    }
+
     @org.springframework.beans.factory.annotation.Autowired
     public ProductionConfigurationValidator(
             @Value("${saferoute.environment:development}") String appEnvironment,
@@ -93,7 +134,9 @@ public class ProductionConfigurationValidator {
             @Value("${saferoute.security.cookie-secure:false}") boolean cookieSecure,
             @Value("${springdoc.api-docs.enabled:true}") boolean apiDocsEnabled,
             @Value("${springdoc.swagger-ui.enabled:true}") boolean swaggerUiEnabled,
-            @Value("${saferoute.rate-limit.identifier-hmac-secret:}") String rateLimitIdentifierHmacSecret) {
+            @Value("${saferoute.rate-limit.identifier-hmac-secret:}") String rateLimitIdentifierHmacSecret,
+            AuditKmsClient auditKmsClient,
+            @Value("${saferoute.routing.graphhopper.base-url:}") String graphhopperBaseUrl) {
         this.appEnvironment = appEnvironment;
         this.jwtSecret = jwtSecret;
         this.tokenPepper = tokenPepper;
@@ -113,6 +156,8 @@ public class ProductionConfigurationValidator {
         this.apiDocsEnabled = apiDocsEnabled;
         this.swaggerUiEnabled = swaggerUiEnabled;
         this.rateLimitIdentifierHmacSecret = rateLimitIdentifierHmacSecret;
+        this.auditKmsClient = auditKmsClient;
+        this.graphhopperBaseUrl = graphhopperBaseUrl;
     }
 
     @PostConstruct
@@ -138,6 +183,9 @@ public class ProductionConfigurationValidator {
         if (auditKmsKeyUri == null || auditKmsKeyUri.isBlank()) {
             throw new IllegalStateException("Production requires saferoute.kms.audit-key-uri");
         }
+        if (auditKmsClient == null || auditKmsClient.isLocalDevClient()) {
+            throw new IllegalStateException("Production forbids DevLocalAuditKmsClient; configure saferoute.kms.provider=http");
+        }
         if (isKnownDevDefault(auditPseudonymKeyBase64)) {
             throw new IllegalStateException("Production rejects development default for saferoute.crypto.audit-pseudonym-key-base64");
         }
@@ -151,8 +199,8 @@ public class ProductionConfigurationValidator {
         if (smsGatewayAdapter == null || smsGatewayAdapter instanceof DevMockSmsGatewayAdapter) {
             throw new IllegalStateException("Production forbids DevMockSmsGatewayAdapter");
         }
-        if ("dev-mock".equalsIgnoreCase(routingProvider)) {
-            throw new IllegalStateException("Production forbids saferoute.routing.provider=dev-mock");
+        if ("dev-mock".equalsIgnoreCase(routingProvider) || graphhopperBaseUrl == null || graphhopperBaseUrl.isBlank()) {
+            throw new IllegalStateException("Production forbids dev-mock routing and requires saferoute.routing.graphhopper.base-url");
         }
         if (!"http".equalsIgnoreCase(fencingDriver)
                 || fencingControlPlaneUrl == null || fencingControlPlaneUrl.isBlank()

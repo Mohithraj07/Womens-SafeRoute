@@ -1,5 +1,6 @@
 package com.saferoute.common;
 
+import com.saferoute.audit.service.AuditKmsClient;
 import com.saferoute.auth.service.DevMockOtpProvider;
 import com.saferoute.auth.service.OtpProvider;
 import com.saferoute.auth.service.RateLimitService;
@@ -247,9 +248,12 @@ class ProductionConfigurationHardeningTest {
         assertDoesNotThrow(secureProd::validate);
 
         // Missing property defaults cookieSecure=false via @Value
+        AuditKmsClient prodKms = mock(AuditKmsClient.class);
+        when(prodKms.isLocalDevClient()).thenReturn(false);
         new ApplicationContextRunner()
                 .withBean(OtpProvider.class, this::realOtpProvider)
                 .withBean(SmsGatewayAdapter.class, this::realSmsGateway)
+                .withBean(AuditKmsClient.class, () -> prodKms)
                 .withBean(ProductionConfigurationValidator.class)
                 .withPropertyValues(
                         "saferoute.environment=production",

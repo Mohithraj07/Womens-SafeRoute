@@ -32,6 +32,8 @@ spring:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
       password: ${REDIS_PASSWORD:}
+      ssl:
+        enabled: ${REDIS_SSL_ENABLED:false}
       timeout: 2000ms
 
 server:
@@ -46,6 +48,8 @@ management:
   endpoint:
     health:
       show-details: when_authorized
+      probes:
+        enabled: true
 
 springdoc:
   api-docs:
@@ -107,7 +111,22 @@ saferoute:
   rate-limit:
     identifier-hmac-secret: ${RATE_LIMIT_HMAC_SECRET:dev-only-rate-limit-hmac-secret-32-bytes!}
   kms:
+    provider: ${KMS_PROVIDER:local}
+    base-url: ${KMS_BASE_URL:}
+    auth-token: ${KMS_AUTH_TOKEN:}
     audit-key-uri: ${AUDIT_KMS_KEY_URI:}
+    timeout-ms: ${KMS_TIMEOUT_MS:3000}
+  sms:
+    provider: ${SMS_PROVIDER:dev-mock}
+    provider-name: ${SMS_PROVIDER_NAME:http-sms}
+    api-url: ${SMS_API_URL:}
+    status-url-base: ${SMS_STATUS_URL_BASE:}
+    auth-token: ${SMS_AUTH_TOKEN:}
+    sender-id: ${SMS_SENDER_ID:}
+    dlt-entity-id: ${SMS_DLT_ENTITY_ID:}
+    dlt-template-id: ${SMS_DLT_TEMPLATE_ID:}
+    connect-timeout-ms: ${SMS_CONNECT_TIMEOUT_MS:3000}
+    read-timeout-ms: ${SMS_READ_TIMEOUT_MS:5000}
   recipient:
     jwt-audience: ${RECIPIENT_JWT_AUDIENCE:saferoute-recipient}
     session-max-seconds: ${RECIPIENT_SESSION_MAX_SECONDS:14400}

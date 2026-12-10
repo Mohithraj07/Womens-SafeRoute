@@ -206,27 +206,36 @@ public class NetworkFencingController {
             if (baseUrl == null || baseUrl.isBlank()) {
                 return false;
             }
-            try {
-                String body = objectMapper.writeValueAsString(Map.of(
-                        "nodeId", nodeId,
-                        "fencingEpoch", fencingEpoch
-                ));
-                HttpRequest req = HttpRequest.newBuilder()
-                        .uri(URI.create(baseUrl + path))
-                        .timeout(Duration.ofMillis(timeoutMs))
-                        .header("Content-Type", "application/json")
-                        .header("Authorization", "Bearer " + (authToken == null ? "" : authToken))
-                        .POST(HttpRequest.BodyPublishers.ofString(body))
-                        .build();
-                HttpResponse<String> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofString());
-                if (resp.statusCode() < 200 || resp.statusCode() >= 300) {
-                    return false;
+            String correlationId = java.util.UUID.randomUUID().toString();
+            for (int attempt = 1; attempt <= 2; attempt++) {
+                try {
+                    String body = objectMapper.writeValueAsString(Map.of(
+                            "nodeId", nodeId,
+                            "fencingEpoch", fencingEpoch
+                    ));
+                    HttpRequest req = HttpRequest.newBuilder()
+                            .uri(URI.create(baseUrl + path))
+                            .timeout(Duration.ofMillis(timeoutMs))
+                            .header("Content-Type", "application/json")
+                            .header("Authorization", "Bearer " + (authToken == null ? "" : authToken))
+                            .header("X-Correlation-Id", correlationId)
+                            .POST(HttpRequest.BodyPublishers.ofString(body))
+                            .build();
+                    HttpResponse<String> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofString());
+                    if (resp.statusCode() >= 200 && resp.statusCode() < 300) {
+                        JsonNode node = objectMapper.readTree(resp.body());
+                        return node.path(requiredBoolField).asBoolean(false);
+                    }
+                    if (resp.statusCode() < 500 || attempt == 2) {
+                        return false;
+                    }
+                } catch (Exception ex) {
+                    if (attempt == 2) {
+                        return false; // Fail closed on timeout, connection failure, or malformed response
+                    }
                 }
-                JsonNode node = objectMapper.readTree(resp.body());
-                return node.path(requiredBoolField).asBoolean(false);
-            } catch (Exception ex) {
-                return false; // Fail closed on timeout, connection failure, or malformed response
             }
+            return false;
         }
     }
 

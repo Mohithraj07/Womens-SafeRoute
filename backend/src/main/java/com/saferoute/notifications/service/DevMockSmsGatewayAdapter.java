@@ -2,6 +2,7 @@ package com.saferoute.notifications.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
@@ -12,6 +13,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * Development-only mock SMS adapter. Never logs OTPs and never claims real carrier delivery.
  */
 @Component
+@ConditionalOnProperty(name = "saferoute.sms.provider", havingValue = "dev-mock", matchIfMissing = true)
 public class DevMockSmsGatewayAdapter implements SmsGatewayAdapter {
 
     private static final Logger log = LoggerFactory.getLogger(DevMockSmsGatewayAdapter.class);

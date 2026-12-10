@@ -1,5 +1,6 @@
 package com.saferoute.common;
 
+import com.saferoute.audit.service.AuditKmsClient;
 import com.saferoute.auth.service.OtpProvider;
 import com.saferoute.notifications.service.SmsGatewayAdapter;
 import org.junit.jupiter.api.Nested;
@@ -88,6 +89,9 @@ class SwaggerProductionSecurityTest {
 
         @MockitoBean
         SmsGatewayAdapter smsGatewayAdapter;
+
+        @MockitoBean
+        AuditKmsClient auditKmsClient;
 
         @Autowired
         MockMvc mockMvc;

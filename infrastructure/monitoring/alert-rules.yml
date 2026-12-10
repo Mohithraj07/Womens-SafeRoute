@@ -1,0 +1,19 @@
+groups:
+  - name: saferoute_alerts
+    rules:
+      - alert: SafeRouteGpsRetentionStalled
+        expr: saferoute_gps_purge_failures > 0
+        for: 15m
+        labels:
+          severity: critical
+        annotations:
+          summary: "SafeRoute GPS retention purge failing"
+          description: "GpsRetentionService reported consecutive failures."
+
+      - alert: SafeRouteBackendDown
+        expr: up{job="saferoute-backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "SafeRoute backend instance unreachable"

@@ -45,9 +45,26 @@ public class AuditPseudonymizationService {
     private final Map<String, byte[]> keyRing = new ConcurrentHashMap<>();
     private final String appEnvironment;
     private final String kmsKeyUri;
+    private final AuditKmsClient kmsClient;
     private volatile String activeKeyId;
     private final long auditRetentionDays;
 
+    public AuditPseudonymizationService(
+            RecipientAccessAuditLogRepository auditLogRepository,
+            AuditPseudonymKeyRepository keyRepository,
+            AuditPseudonymAccessLogRepository accessLogRepository,
+            PlatformTransactionManager txManager,
+            String keyBase64,
+            String activeKeyId,
+            long auditRetentionDays,
+            String appEnvironment,
+            String kmsKeyUri) {
+        this(auditLogRepository, keyRepository, accessLogRepository, txManager,
+                keyBase64, activeKeyId, auditRetentionDays, appEnvironment, kmsKeyUri,
+                new DevLocalAuditKmsClient());
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
     public AuditPseudonymizationService(
             RecipientAccessAuditLogRepository auditLogRepository,
             AuditPseudonymKeyRepository keyRepository,
@@ -57,7 +74,8 @@ public class AuditPseudonymizationService {
             @Value("${saferoute.crypto.audit-pseudonym-key-id:audit-key-v1}") String activeKeyId,
             @Value("${saferoute.retention.audit-retention-days:365}") long auditRetentionDays,
             @Value("${saferoute.environment:development}") String appEnvironment,
-            @Value("${saferoute.kms.audit-key-uri:}") String kmsKeyUri) {
+            @Value("${saferoute.kms.audit-key-uri:}") String kmsKeyUri,
+            AuditKmsClient kmsClient) {
         this.auditLogRepository = auditLogRepository;
         this.keyRepository = keyRepository;
         this.accessLogRepository = accessLogRepository;
@@ -66,6 +84,7 @@ public class AuditPseudonymizationService {
         this.auditRetentionDays = auditRetentionDays;
         this.appEnvironment = appEnvironment;
         this.kmsKeyUri = kmsKeyUri;
+        this.kmsClient = kmsClient;
         this.keyRing.put(activeKeyId, Base64.getDecoder().decode(keyBase64));
     }
 
@@ -85,10 +104,14 @@ public class AuditPseudonymizationService {
             keyRepository.save(prev);
         });
 
+        if (externalKeyMaterial != null && kmsKeyUri != null && !kmsKeyUri.isBlank() && !kmsClient.isLocalDevClient()) {
+            kmsClient.wrapDataKey(kmsKeyUri, externalKeyMaterial);
+        }
         AuditPseudonymKey entity = new AuditPseudonymKey();
         entity.setKeyId(keyId);
         // Never store plaintext key material in DB; store KMS/key-reference metadata only
-        entity.setEncryptedKeyMaterial("kms-ref:" + (kmsKeyUri != null && !kmsKeyUri.isBlank() ? kmsKeyUri : "dev-keyring") + ":" + keyId);
+        entity.setEncryptedKeyMaterial("kms-ref:" + kmsClient.providerName() + ":"
+                + (kmsKeyUri != null && !kmsKeyUri.isBlank() ? kmsKeyUri : "dev-keyring") + ":" + keyId);
         entity.setActive(true);
         entity.setRetainUntil(now.plusDays(auditRetentionDays));
         AuditPseudonymKey saved = keyRepository.save(entity);
@@ -124,6 +147,9 @@ public class AuditPseudonymizationService {
                 .orElseThrow(() -> new IllegalArgumentException("Key not found: " + keyId));
         if (key.isActive()) {
             throw new IllegalStateException("Cannot destroy an active key; rotate or retire first");
+        }
+        if (kmsKeyUri != null && !kmsKeyUri.isBlank() && !kmsClient.isLocalDevClient()) {
+            kmsClient.revokeKey(kmsKeyUri, keyId);
         }
         key.setDestroyedAt(OffsetDateTime.now(ZoneOffset.UTC));
         keyRing.remove(keyId);

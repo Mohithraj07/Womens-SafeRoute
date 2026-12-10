@@ -36,6 +36,12 @@ android/local.properties
 test-results/
 playwright-report/
 
+# Large OSM / GraphHopper Data & Backups
+*.osm.pbf
+*.osm.pbf.md5
+infrastructure/graphhopper/data/
+backups/
+
 # IDE & OS
 .idea/
 .vscode/
