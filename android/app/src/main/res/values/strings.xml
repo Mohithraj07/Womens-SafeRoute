@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Women\'s SafeRoute</string>
+    <string name="welcome_title">Women\'s SafeRoute</string>
+    <string name="welcome_subtitle">Intelligent Personal Safety &amp; Emergency Network</string>
+    <string name="call_112">Emergency Call 112</string>
+    <string name="checking_backend">Checking backend connection…</string>
+</resources>

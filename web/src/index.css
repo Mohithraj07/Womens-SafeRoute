@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy-950: #0b132b;
+  --color-navy-900: #1c2541;
+  --color-navy-800: #283655;
+  --color-purple-soft: #7c69ef;
+  --color-sos-red: #dc2626;
+}

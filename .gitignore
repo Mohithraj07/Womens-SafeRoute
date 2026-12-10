@@ -1,0 +1,42 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.crt
+
+# Java / Maven
+backend/target/
+*.jar
+!android/gradle/wrapper/gradle-wrapper.jar
+*.war
+
+# Node / Web
+web/node_modules/
+web/dist/
+*.tsbuildinfo
+coverage/
+
+# Android / Gradle
+android/.gradle/
+android/**/build/
+android/local.properties
+*.apk
+*.aab
+
+# Logs, Temp & Test Reports
+*.log
+*.tmp
+test-results/
+playwright-report/
+
+# IDE & OS
+.idea/
+.vscode/
+.DS_Store

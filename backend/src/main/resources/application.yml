@@ -1,0 +1,123 @@
+spring:
+  application:
+    name: womens-saferoute-backend
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/saferoute}
+    username: ${DB_USERNAME:${POSTGRES_USER:saferoute}}
+    password: ${DB_PASSWORD:${POSTGRES_PASSWORD:saferoute_dev_password}}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 20000
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2000ms
+
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
+
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:true}
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:true}
+    path: /swagger-ui.html
+
+saferoute:
+  security:
+    cors-allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+    trusted-proxies: ${TRUSTED_PROXIES:127.0.0.1,::1,0:0:0:0:0:0:0:1}
+    token-pepper: ${TOKEN_PEPPER:dev-only-token-pepper-change-in-production-32bytes}
+    cookie-secure: ${COOKIE_SECURE:false}
+    cookie-same-site: ${COOKIE_SAME_SITE:Lax}
+  jwt:
+    secret: ${JWT_SECRET:dev-only-jwt-secret-key-minimum-32-bytes-long!}
+    issuer: ${JWT_ISSUER:womens-saferoute}
+    access-expiration-seconds: ${JWT_ACCESS_EXPIRATION_SECONDS:900}
+    refresh-expiration-seconds: ${JWT_REFRESH_EXPIRATION_SECONDS:604800}
+  otp:
+    expiry-seconds: ${OTP_EXPIRY_SECONDS:300}
+    max-attempts: ${OTP_MAX_ATTEMPTS:5}
+    resend-cooldown-seconds: ${OTP_RESEND_COOLDOWN_SECONDS:60}
+    dev-expose-in-response: ${OTP_DEV_EXPOSE:false}
+  contacts:
+    max-per-user: ${CONTACTS_MAX_PER_USER:10}
+    invitation-expiry-hours: ${CONTACTS_INVITATION_EXPIRY_HOURS:72}
+    otp:
+      expiry-seconds: ${CONTACTS_OTP_EXPIRY_SECONDS:300}
+      max-attempts: ${CONTACTS_OTP_MAX_ATTEMPTS:5}
+      resend-cooldown-seconds: ${CONTACTS_OTP_RESEND_COOLDOWN_SECONDS:60}
+  routing:
+    provider: ${ROUTING_PROVIDER:dev-mock}
+    graphhopper:
+      base-url: ${GRAPHHOPPER_BASE_URL:http://localhost:8989}
+      timeout-ms: ${GRAPHHOPPER_TIMEOUT_MS:5000}
+      profile: ${GRAPHHOPPER_PROFILE:foot}
+  retention:
+    raw-gps-hours: ${RAW_GPS_RETENTION_HOURS:24}
+    cleanup-batch-size: ${GPS_CLEANUP_BATCH_SIZE:1000}
+    cleanup-cron: ${GPS_CLEANUP_CRON:0 */15 * * * *}
+    dead-man-alert-hours: ${GPS_DEAD_MAN_ALERT_HOURS:26}
+    audit-retention-days: ${AUDIT_RETENTION_DAYS:365}
+  deviation:
+    threshold-meters: ${DEVIATION_THRESHOLD_METERS:75.0}
+    hysteresis-reset-meters: ${DEVIATION_HYSTERESIS_METERS:65.0}
+    consecutive-readings: ${DEVIATION_CONSECUTIVE_READINGS:3}
+    max-accuracy-meters: ${DEVIATION_MAX_ACCURACY_METERS:50.0}
+    max-staleness-seconds: ${DEVIATION_MAX_STALENESS_SECONDS:60}
+    alert-cooldown-seconds: ${DEVIATION_ALERT_COOLDOWN_SECONDS:120}
+  crypto:
+    otp-hmac-pepper: ${OTP_HMAC_PEPPER:dev-only-otp-hmac-pepper-change-in-production-32b!}
+    otp-hmac-key-id: ${OTP_HMAC_KEY_ID:hmac-v1}
+    outbox-aes-key-base64: ${OUTBOX_AES_KEY_BASE64:ZGV2LW9ubHktMzItYnl0ZS1hZXMta2V5LWxvY2FsISE=}
+    outbox-enc-key-id: ${OUTBOX_ENC_KEY_ID:aes-v1}
+    audit-pseudonym-key-base64: ${AUDIT_PSEUDONYM_KEY_BASE64:ZGV2LW9ubHktMzItYnl0ZS1hdWRpdC1wc2V1ZG9ueW0taw==}
+  rate-limit:
+    identifier-hmac-secret: ${RATE_LIMIT_HMAC_SECRET:dev-only-rate-limit-hmac-secret-32-bytes!}
+  kms:
+    audit-key-uri: ${AUDIT_KMS_KEY_URI:}
+  recipient:
+    jwt-audience: ${RECIPIENT_JWT_AUDIENCE:saferoute-recipient}
+    session-max-seconds: ${RECIPIENT_SESSION_MAX_SECONDS:14400}
+    share-default-hours: ${SHARE_DEFAULT_HOURS:4}
+    ws-ticket-ttl-seconds: ${WS_TICKET_TTL_SECONDS:60}
+  fencing:
+    driver: ${FENCING_DRIVER:local}
+    local-node-id: ${FENCING_LOCAL_NODE_ID:local-monolith-1}
+    control-plane-url: ${FENCING_CONTROL_PLANE_URL:}
+    auth-token: ${FENCING_AUTH_TOKEN:}
+    peer-ack-secret: ${FENCING_PEER_ACK_SECRET:dev-only-peer-ack-secret-32-bytes!}
+    timeout-ms: ${FENCING_TIMEOUT_MS:3000}
+  environment: ${APP_ENV:development}

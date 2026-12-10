@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="navy_950">#0B132B</color>
+    <color name="navy_900">#1C2541</color>
+    <color name="purple_soft">#7C69EF</color>
+    <color name="sos_red">#DC2626</color>
+    <color name="surface_neutral">#F8FAFC</color>
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#475569</color>
+</resources>
