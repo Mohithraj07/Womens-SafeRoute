@@ -7,8 +7,19 @@ import retrofit2.http.Body;
 import retrofit2.http.GET;
 import retrofit2.http.POST;
 import retrofit2.http.Path;
+import retrofit2.http.Query;
 
 public interface JourneyApi {
+
+    @GET("geocoding/search")
+    Call<AuthModels.ApiEnvelope<List<JourneyModels.GeocodingPlaceDto>>> searchPlaces(
+            @Query("q") String query,
+            @Query("limit") int limit);
+
+    @GET("geocoding/reverse")
+    Call<AuthModels.ApiEnvelope<JourneyModels.GeocodingPlaceDto>> reverseGeocode(
+            @Query("lat") double lat,
+            @Query("lng") double lng);
 
     @POST("journeys")
     Call<AuthModels.ApiEnvelope<JourneyModels.JourneyDetailDto>> planJourney(

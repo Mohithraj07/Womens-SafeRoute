@@ -1,0 +1,136 @@
+{
+  "total": 26,
+  "passed": 26,
+  "checks": [
+    {
+      "name": "invalid_register_rejected_400",
+      "passed": true,
+      "detail": "status=400"
+    },
+    {
+      "name": "valid_register_201",
+      "passed": true,
+      "detail": "status=201"
+    },
+    {
+      "name": "duplicate_register_rejected",
+      "passed": true,
+      "detail": "status=409"
+    },
+    {
+      "name": "invalid_otp_rejected",
+      "passed": true,
+      "detail": "status=400"
+    },
+    {
+      "name": "valid_otp_verified",
+      "passed": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "invalid_login_rejected",
+      "passed": true,
+      "detail": "status=401"
+    },
+    {
+      "name": "valid_login_200",
+      "passed": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "unauthenticated_rejected_401",
+      "passed": true,
+      "detail": "status=401"
+    },
+    {
+      "name": "create_contact_1",
+      "passed": true,
+      "detail": "status=201"
+    },
+    {
+      "name": "create_contact_2",
+      "passed": true,
+      "detail": "status=201"
+    },
+    {
+      "name": "create_contact_3",
+      "passed": true,
+      "detail": "status=201"
+    },
+    {
+      "name": "create_contact_4",
+      "passed": true,
+      "detail": "status=201"
+    },
+    {
+      "name": "create_contact_5",
+      "passed": true,
+      "detail": "status=201"
+    },
+    {
+      "name": "create_contact_6",
+      "passed": true,
+      "detail": "status=201"
+    },
+    {
+      "name": "create_contact_7",
+      "passed": true,
+      "detail": "status=201"
+    },
+    {
+      "name": "create_contact_8",
+      "passed": true,
+      "detail": "status=201"
+    },
+    {
+      "name": "create_contact_9",
+      "passed": true,
+      "detail": "status=201"
+    },
+    {
+      "name": "create_contact_10",
+      "passed": true,
+      "detail": "status=201"
+    },
+    {
+      "name": "eleventh_contact_rejected",
+      "passed": true,
+      "detail": "status=400"
+    },
+    {
+      "name": "duplicate_contact_rejected",
+      "passed": true,
+      "detail": "status=400"
+    },
+    {
+      "name": "invalid_route_coords_rejected",
+      "passed": true,
+      "detail": "status=400"
+    },
+    {
+      "name": "same_origin_dest_handled",
+      "passed": true,
+      "detail": "status=400"
+    },
+    {
+      "name": "invalid_sos_coords_rejected",
+      "passed": true,
+      "detail": "status=400"
+    },
+    {
+      "name": "user_submit_observation_pending",
+      "passed": true,
+      "detail": "status=201"
+    },
+    {
+      "name": "non_admin_moderation_blocked_403",
+      "passed": true,
+      "detail": "status=403"
+    },
+    {
+      "name": "non_admin_pbf_blocked_403",
+      "passed": true,
+      "detail": "status=403"
+    }
+  ]
+}

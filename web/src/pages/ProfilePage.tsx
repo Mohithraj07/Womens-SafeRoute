@@ -26,12 +26,16 @@ export function ProfilePage() {
   const [savingPwd, setSavingPwd] = useState(false);
 
   useEffect(() => {
-    void fetchMyProfile().then((res) => {
-      if (res.success && res.data) {
-        setUser(res.data);
-        setFullName(res.data.fullName);
-      }
-    }).catch(() => {});
+    void fetchMyProfile()
+      .then((res) => {
+        if (res.success && res.data) {
+          setUser(res.data);
+          setFullName(res.data.fullName);
+        }
+      })
+      .catch((err) => {
+        setProfileErr(extractApiError(err));
+      });
   }, [setUser]);
 
   const handleProfileUpdate = async (e: FormEvent) => {

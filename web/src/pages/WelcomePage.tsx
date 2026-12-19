@@ -50,7 +50,7 @@ export function WelcomePage() {
       <main className="flex-1 max-w-5xl w-full mx-auto px-6 py-12">
         <div className="rounded-2xl bg-white border border-slate-200 p-8 shadow-sm">
           <span className="inline-block rounded-full bg-purple-100 text-purple-800 px-3 py-1 text-xs font-semibold">
-            Phase 0 — System Foundation
+            Women&apos;s SafeRoute — Safety &amp; Emergency Platform
           </span>
           <h2 className="mt-4 text-3xl font-bold text-navy-950 tracking-tight">
             Safety-aware navigation &amp; trusted emergency response.

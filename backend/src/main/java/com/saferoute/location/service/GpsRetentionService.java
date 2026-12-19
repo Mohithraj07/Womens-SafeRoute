@@ -1,9 +1,11 @@
 package com.saferoute.location.service;
 
+import com.saferoute.incidents.repository.IncidentEvidenceHoldRepository;
 import com.saferoute.location.repository.LocationUpdateRepository;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -24,14 +26,17 @@ public class GpsRetentionService {
     private static final Logger log = LoggerFactory.getLogger(GpsRetentionService.class);
 
     private final LocationUpdateRepository locationUpdateRepository;
+    private final IncidentEvidenceHoldRepository incidentEvidenceHoldRepository;
     private final long rawGpsRetentionHours;
     private final int cleanupBatchSize;
     private final long deadManAlertHours;
     private final AtomicLong totalPurgedCount = new AtomicLong(0);
     private final AtomicLong consecutiveFailures = new AtomicLong(0);
 
+    @Autowired
     public GpsRetentionService(
             LocationUpdateRepository locationUpdateRepository,
+            IncidentEvidenceHoldRepository incidentEvidenceHoldRepository,
             @Value("${saferoute.retention.raw-gps-hours:24}") long rawGpsRetentionHours,
             @Value("${saferoute.retention.cleanup-batch-size:1000}") int cleanupBatchSize,
             @Value("${saferoute.retention.dead-man-alert-hours:26}") long deadManAlertHours) {
@@ -39,6 +44,7 @@ public class GpsRetentionService {
             throw new IllegalStateException("saferoute.retention.raw-gps-hours must be positive");
         }
         this.locationUpdateRepository = locationUpdateRepository;
+        this.incidentEvidenceHoldRepository = incidentEvidenceHoldRepository;
         this.rawGpsRetentionHours = rawGpsRetentionHours;
         this.cleanupBatchSize = Math.max(1, Math.min(cleanupBatchSize, 5000));
         this.deadManAlertHours = deadManAlertHours;
@@ -55,6 +61,12 @@ public class GpsRetentionService {
     public int purgeExpiredLocations() {
         try {
             OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
+            int releasedHolds = incidentEvidenceHoldRepository.releaseExpiredHolds(now);
+            if (releasedHolds > 0) {
+                incidentEvidenceHoldRepository.clearExpiredJourneyHolds(now);
+                incidentEvidenceHoldRepository.clearExpiredLocationHolds(now);
+                log.info("Released {} expired incident evidence holds", releasedHolds);
+            }
             OffsetDateTime cutoff = now.minusHours(rawGpsRetentionHours);
             int deleted = locationUpdateRepository.deleteExpiredBatch(cutoff, cleanupBatchSize);
             totalPurgedCount.addAndGet(deleted);

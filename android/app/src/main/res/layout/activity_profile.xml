@@ -107,12 +107,29 @@
             android:text="Change Password" />
 
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSosEmergency"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:backgroundTint="@color/sos_red"
+            android:text="SOS Emergency"
+            android:textColor="@android:color/white" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnJourneys"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="8dp"
             android:text="SafeRoute Navigation &amp; Tracking" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnJourneyHistory"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Journey History" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnContacts"
@@ -129,6 +146,14 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="Manage Active Sessions" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSettings"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Settings &amp; Privacy" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnLogout"

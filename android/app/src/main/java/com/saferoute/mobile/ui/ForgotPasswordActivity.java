@@ -22,6 +22,7 @@ public class ForgotPasswordActivity extends AppCompatActivity {
 
     private EditText etIdentifier;
     private TextView tvStatus;
+    private View btnSendReset;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,8 +31,9 @@ public class ForgotPasswordActivity extends AppCompatActivity {
 
         etIdentifier = findViewById(R.id.etIdentifier);
         tvStatus = findViewById(R.id.tvStatus);
+        btnSendReset = findViewById(R.id.btnSendReset);
 
-        findViewById(R.id.btnSendReset).setOnClickListener(v -> sendReset());
+        btnSendReset.setOnClickListener(v -> sendReset());
     }
 
     private void sendReset() {
@@ -42,6 +44,7 @@ public class ForgotPasswordActivity extends AppCompatActivity {
             return;
         }
 
+        btnSendReset.setEnabled(false);
         AuthApi api = ApiClient.getClient(this).create(AuthApi.class);
         api.forgotPassword(new AuthModels.ForgotPasswordRequest(identifier))
                 .enqueue(new Callback<AuthModels.ApiEnvelope<AuthModels.OtpDispatchData>>() {
@@ -49,9 +52,16 @@ public class ForgotPasswordActivity extends AppCompatActivity {
                     public void onResponse(
                             Call<AuthModels.ApiEnvelope<AuthModels.OtpDispatchData>> call,
                             Response<AuthModels.ApiEnvelope<AuthModels.OtpDispatchData>> response) {
+                        btnSendReset.setEnabled(true);
+                        if (!response.isSuccessful()) {
+                            tvStatus.setText(com.saferoute.mobile.network.ApiErrorParser.extractMessage(
+                                    response, "Unable to send password reset code"));
+                            tvStatus.setVisibility(View.VISIBLE);
+                            return;
+                        }
                         Intent intent = new Intent(ForgotPasswordActivity.this, ResetPasswordActivity.class);
                         intent.putExtra("destination", identifier);
-                        if (response.isSuccessful() && response.body() != null && response.body().data != null) {
+                        if (response.body() != null && response.body().data != null) {
                             AuthModels.OtpDispatchData data = response.body().data;
                             intent.putExtra("devMockOtpAdapter", data.devMockOtpAdapter);
                             if (BuildConfig.DEBUG && data.devMockOtpAdapter && data.devOtp != null) {
@@ -64,6 +74,7 @@ public class ForgotPasswordActivity extends AppCompatActivity {
 
                     @Override
                     public void onFailure(Call<AuthModels.ApiEnvelope<AuthModels.OtpDispatchData>> call, Throwable t) {
+                        btnSendReset.setEnabled(true);
                         tvStatus.setText("Network error: " + t.getMessage());
                         tvStatus.setVisibility(View.VISIBLE);
                     }

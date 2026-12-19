@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Shield, KeyRound, MapPin, AlertTriangle, Radio } from 'lucide-react';
+import axios from 'axios';
+import { Shield, KeyRound, MapPin, AlertTriangle, Radio, RefreshCw } from 'lucide-react';
+import { extractApiError } from '../services/api';
 import {
   requestRecipientChallenge,
   activateRecipientSession,
@@ -56,10 +58,20 @@ export function RecipientSharePage() {
   const [wsState, setWsState] = useState<WsConnectionState>('DISCONNECTED');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [reconnectTrigger, setReconnectTrigger] = useState(0);
 
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectTimerRef = useRef<number | null>(null);
   const retryCountRef = useRef(0);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = window.setInterval(() => {
+      setResendCooldown((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [resendCooldown]);
 
   useEffect(() => {
     if (!recipientJwt) return;
@@ -128,8 +140,10 @@ export function RecipientSharePage() {
             .then((latest) => {
               if (!cancelled) setView(latest);
             })
-            .catch(() => {
-              if (!cancelled) {
+            .catch((err: unknown) => {
+              if (cancelled) return;
+              const status = axios.isAxiosError(err) ? err.response?.status : undefined;
+              if (status === 401 || status === 403) {
                 setWsState('REVOKED');
                 setError('Recipient access expired or revoked.');
                 setRecipientJwt(null);
@@ -160,7 +174,7 @@ export function RecipientSharePage() {
       cancelled = true;
       cleanupSocket();
     };
-  }, [recipientJwt]);
+  }, [recipientJwt, reconnectTrigger]);
 
   const handleRequestOtp = async (resend = false) => {
     setError(null);
@@ -169,8 +183,9 @@ export function RecipientSharePage() {
       const res = await requestRecipientChallenge(activationToken.trim(), resend);
       setChallengeRequested(true);
       setDevOtp(res.devOtp ?? null);
+      setResendCooldown(60);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Unable to send OTP');
+      setError(extractApiError(err));
     } finally {
       setLoading(false);
     }
@@ -186,7 +201,7 @@ export function RecipientSharePage() {
       setView(journey);
       setRecipientJwt(auth.recipientAccessToken);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'OTP verification failed');
+      setError(extractApiError(err));
     } finally {
       setLoading(false);
     }
@@ -194,14 +209,20 @@ export function RecipientSharePage() {
 
   const handleRefreshFallback = async () => {
     if (!recipientJwt) return;
+    setError(null);
     try {
       const journey = await fetchRecipientJourney(recipientJwt);
       setView(journey);
-    } catch {
-      setWsState('REVOKED');
-      setError('Recipient access expired or revoked.');
-      setRecipientJwt(null);
-      setView(null);
+    } catch (err: unknown) {
+      const status = axios.isAxiosError(err) ? err.response?.status : undefined;
+      if (status === 401 || status === 403) {
+        setWsState('REVOKED');
+        setError('Recipient access expired or revoked.');
+        setRecipientJwt(null);
+        setView(null);
+      } else {
+        setError(extractApiError(err));
+      }
     }
   };
 
@@ -244,11 +265,11 @@ export function RecipientSharePage() {
               {challengeRequested && (
                 <button
                   type="button"
-                  disabled={loading}
+                  disabled={loading || resendCooldown > 0}
                   onClick={() => void handleRequestOtp(true)}
-                  className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 cursor-pointer"
+                  className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 disabled:opacity-50 cursor-pointer"
                 >
-                  Resend OTP (60s cooldown)
+                  {resendCooldown > 0 ? `Resend OTP (${resendCooldown}s)` : 'Resend OTP'}
                 </button>
               )}
             </div>
@@ -299,14 +320,35 @@ export function RecipientSharePage() {
                   {wsState === 'LIVE' ? 'LIVE STREAM' : wsState}
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={() => void handleRefreshFallback()}
-                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium cursor-pointer"
-              >
-                Fallback Refresh
-              </button>
+              <div className="flex items-center gap-2">
+                {wsState === 'DISCONNECTED' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      retryCountRef.current = 0;
+                      setReconnectTrigger((v) => v + 1);
+                    }}
+                    className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 text-white px-3 py-1.5 text-xs font-medium cursor-pointer"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" /> Reconnect
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => void handleRefreshFallback()}
+                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium cursor-pointer"
+                >
+                  Fallback Refresh
+                </button>
+              </div>
             </div>
+
+            {(view?.originLabel || view?.destinationLabel) && (
+              <div className="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs text-slate-700">
+                <span className="font-semibold">Route:</span>{' '}
+                {view.originLabel || 'Origin'} → {view.destinationLabel || 'Destination'}
+              </div>
+            )}
 
             {view?.deviationActive && (
               <div className="rounded-xl bg-amber-50 border border-amber-300 px-4 py-2.5 text-xs text-amber-900 flex items-center gap-2">

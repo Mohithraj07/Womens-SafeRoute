@@ -18,7 +18,13 @@ android {
     }
 
     buildTypes {
+        debug {
+            manifestPlaceholders = [usesCleartextTraffic: "true"]
+        }
         release {
+            def releaseBaseUrl = project.hasProperty('SAFEROUTE_RELEASE_API_BASE_URL') ? project.property('SAFEROUTE_RELEASE_API_BASE_URL') : 'https://api.saferoute.example.com/api/v1/'
+            buildConfigField "String", "API_BASE_URL", "\"${releaseBaseUrl}\""
+            manifestPlaceholders = [usesCleartextTraffic: "false"]
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

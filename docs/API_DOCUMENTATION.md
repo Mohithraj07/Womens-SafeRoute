@@ -30,3 +30,23 @@ OpenAPI JSON spec: `http://localhost:8080/v3/api-docs`
 - `GET /api/v1/users/me/sessions` — Authenticated. Lists active non-revoked sessions with device metadata.
 - `DELETE /api/v1/users/me/sessions/{sessionId}` — Authenticated. Revokes a specific session owned by the current user.
 - `DELETE /api/v1/users/me/sessions/others` — Authenticated. Revokes all other active sessions for the current user.
+
+---
+
+## Phase 4 — Safety Intelligence (`/api/v1/safety/observations`)
+- `POST /api/v1/safety/observations`: Submit community safety observation (always enters `PENDING`; requires auth).
+- `GET /api/v1/safety/observations/mine`: List authenticated user's submitted observations.
+- `GET /api/v1/safety/observations/area?lat={lat}&lng={lng}`: List `APPROVED` and fresh (`expiresAt > now`) observations in the 3×3 geohash neighborhood.
+- `GET /api/v1/safety/observations/pending`: List `PENDING` moderation queue (`ADMIN` or `MODERATOR`).
+- `POST /api/v1/safety/observations/{id}/review`: Approve or reject observation with review note (`ADMIN` or `MODERATOR`).
+- `POST /api/v1/safety/observations/ingest/osm`: Ingest real OSM Overpass features within a bounded `<= 0.05°` bounding box (`ADMIN`).
+
+## Phase 5 — SOS & Emergency Notifications (`/api/v1/sos`, `/api/v1/notifications`)
+- `POST /api/v1/sos/activate`: Activate SOS (`ACTIVE`), optionally attach valid GPS & place 90-day `IncidentEvidenceHold`, and dispatch `notifyOnSos` contact alerts (never suppressed by `DO_NOT_DISTURB`).
+- `POST /api/v1/sos/{sosId}/cancel`: Cancel active SOS with reason.
+- `POST /api/v1/sos/{sosId}/resolve`: Mark SOS resolved.
+- `POST /api/v1/sos/{sosId}/retry`: Retry `FAILED` / `DISPATCH_STATUS_UNKNOWN` deliveries.
+- `GET /api/v1/sos` & `GET /api/v1/sos/{sosId}`: List/inspect user's SOS events and per-contact delivery attempts.
+- `GET /api/v1/sos/emergency-resources`: Indian emergency helplines (`112`, `181`, `1091`, `108`) with explicit `autoDispatchSupported=false` disclaimer.
+- `GET /api/v1/notifications/history`: Notification dispatch history (masked destinations).
+- `POST /api/v1/notifications/push-token`: Register device push token (`ANDROID`/`WEB`).

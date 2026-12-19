@@ -86,6 +86,15 @@ public class HttpSmsGatewayAdapter implements SmsGatewayAdapter {
 
     @Override
     public SmsSendResult sendOtp(String normalizedPhone, String otp, UUID dispatchIdempotencyKey) {
+        return sendPayload(normalizedPhone, renderMessage(otp), dispatchIdempotencyKey, true);
+    }
+
+    @Override
+    public SmsSendResult sendMessage(String normalizedPhone, String message, UUID dispatchIdempotencyKey) {
+        return sendPayload(normalizedPhone, message, dispatchIdempotencyKey, false);
+    }
+
+    private SmsSendResult sendPayload(String normalizedPhone, String messageText, UUID dispatchIdempotencyKey, boolean includeDltTemplate) {
         if (apiUrl.isBlank() || authToken.isBlank()) {
             log.warn("SMS gateway misconfigured (apiUrl or authToken missing); idempotencyKey={}", dispatchIdempotencyKey);
             return new SmsSendResult(OutcomeType.DEFINITE_NON_ACCEPTANCE, TransportStage.PRE_CONNECT_NOT_SENT,
@@ -94,11 +103,11 @@ public class HttpSmsGatewayAdapter implements SmsGatewayAdapter {
         try {
             Map<String, Object> payload = new LinkedHashMap<>();
             payload.put("to", normalizedPhone);
-            payload.put("message", renderMessage(otp));
+            payload.put("message", messageText);
             payload.put("idempotencyKey", dispatchIdempotencyKey.toString());
             if (!senderId.isBlank()) payload.put("senderId", senderId);
             if (!dltEntityId.isBlank()) payload.put("dltEntityId", dltEntityId);
-            if (!dltTemplateId.isBlank()) payload.put("dltTemplateId", dltTemplateId);
+            if (includeDltTemplate && !dltTemplateId.isBlank()) payload.put("dltTemplateId", dltTemplateId);
 
             String body = objectMapper.writeValueAsString(payload);
             HttpRequest request = HttpRequest.newBuilder()

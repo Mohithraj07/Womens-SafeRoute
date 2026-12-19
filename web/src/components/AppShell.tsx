@@ -1,6 +1,19 @@
 import { ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Shield, PhoneCall, LogOut, User, MonitorSmartphone, LayoutDashboard, Users, Navigation } from 'lucide-react';
+import {
+  Shield,
+  PhoneCall,
+  LogOut,
+  User,
+  MonitorSmartphone,
+  LayoutDashboard,
+  Users,
+  Navigation,
+  Siren,
+  Bell,
+  History,
+  ShieldCheck,
+} from 'lucide-react';
 import { useAuthStore } from '../store/useAuthStore';
 import { logoutUser } from '../services/api';
 
@@ -47,6 +60,34 @@ export function AppShell({ children }: AppShellProps) {
                 >
                   <Navigation className="h-4 w-4" />
                   Journeys
+                </Link>
+                <Link
+                  to="/history"
+                  className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-slate-200 hover:bg-navy-800 transition-colors"
+                >
+                  <History className="h-4 w-4" />
+                  History
+                </Link>
+                <Link
+                  to="/sos"
+                  className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-red-300 hover:bg-navy-800 transition-colors font-medium"
+                >
+                  <Siren className="h-4 w-4" />
+                  SOS
+                </Link>
+                <Link
+                  to="/safety"
+                  className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-slate-200 hover:bg-navy-800 transition-colors"
+                >
+                  <ShieldCheck className="h-4 w-4" />
+                  Safety
+                </Link>
+                <Link
+                  to="/notifications"
+                  className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-slate-200 hover:bg-navy-800 transition-colors"
+                >
+                  <Bell className="h-4 w-4" />
+                  Notifications
                 </Link>
                 <Link
                   to="/contacts"

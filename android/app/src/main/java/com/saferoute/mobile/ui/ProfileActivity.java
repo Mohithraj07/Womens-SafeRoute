@@ -47,12 +47,18 @@ public class ProfileActivity extends AppCompatActivity {
 
         btnUpdateProfile.setOnClickListener(v -> updateProfile());
         btnChangePassword.setOnClickListener(v -> changePassword());
+        findViewById(R.id.btnSosEmergency).setOnClickListener(
+                v -> startActivity(new Intent(this, SosActivity.class)));
         findViewById(R.id.btnContacts).setOnClickListener(
                 v -> startActivity(new Intent(this, ContactsActivity.class)));
         findViewById(R.id.btnJourneys).setOnClickListener(
                 v -> startActivity(new Intent(this, JourneyActivity.class)));
+        findViewById(R.id.btnJourneyHistory).setOnClickListener(
+                v -> startActivity(new Intent(this, JourneyHistoryActivity.class)));
         findViewById(R.id.btnSessions).setOnClickListener(
                 v -> startActivity(new Intent(this, SessionsActivity.class)));
+        findViewById(R.id.btnSettings).setOnClickListener(
+                v -> startActivity(new Intent(this, SettingsActivity.class)));
         findViewById(R.id.btnLogout).setOnClickListener(v -> logout(false));
         findViewById(R.id.btnLogoutAll).setOnClickListener(v -> logout(true));
 
@@ -203,8 +209,16 @@ public class ProfileActivity extends AppCompatActivity {
     }
 
     private void finishLogout() {
+        Intent stopSvc = new Intent(this, com.saferoute.mobile.service.JourneyTrackingForegroundService.class);
+        stopSvc.setAction(com.saferoute.mobile.service.JourneyTrackingForegroundService.ACTION_STOP_TRACKING);
+        try {
+            stopService(stopSvc);
+        } catch (Exception ignored) {
+        }
         tokenStore.clearTokens();
-        startActivity(new Intent(this, LoginActivity.class));
+        Intent intent = new Intent(this, LoginActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
         finish();
     }
 }

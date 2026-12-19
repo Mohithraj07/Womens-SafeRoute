@@ -139,13 +139,18 @@ public final class ApiClient {
                         && refreshResponse.body().data != null
                         && refreshResponse.body().data.accessToken != null) {
                     AuthModels.AuthData data = refreshResponse.body().data;
-                    store.saveTokens(data.accessToken, data.refreshToken);
+                    String nextRefresh = (data.refreshToken != null && !data.refreshToken.isEmpty())
+                            ? data.refreshToken
+                            : currentRefresh;
+                    store.saveTokens(data.accessToken, nextRefresh);
                     return response.request().newBuilder()
                             .header("Authorization", "Bearer " + data.accessToken)
                             .build();
                 }
 
-                store.clearTokens();
+                if (refreshResponse.code() == 401 || refreshResponse.code() == 403) {
+                    store.clearTokens();
+                }
                 return null;
             }
         }

@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   ArrowDown,
   ArrowUp,
@@ -358,12 +359,12 @@ export function ContactsPage() {
             {inviteBanner.devInvitationToken && (
               <div className="text-xs break-all">
                 Development Invitation Link:{' '}
-                <a
-                  href={`/contacts/invite/respond?token=${encodeURIComponent(inviteBanner.devInvitationToken)}`}
+                <Link
+                  to={`/contacts/invite/respond?token=${encodeURIComponent(inviteBanner.devInvitationToken)}`}
                   className="underline font-medium text-navy-950"
                 >
                   /contacts/invite/respond?token={inviteBanner.devInvitationToken}
-                </a>
+                </Link>
               </div>
             )}
           </div>
@@ -792,8 +793,8 @@ export function ContactsPage() {
                   </button>
                   <button
                     type="submit"
-                    disabled={otpSubmitting}
-                    className="rounded-lg bg-navy-950 px-4 py-2 text-sm font-semibold text-white cursor-pointer"
+                    disabled={otpSubmitting || otpCode.trim().length !== 6}
+                    className="rounded-lg bg-navy-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 cursor-pointer"
                   >
                     Confirm OTP
                   </button>

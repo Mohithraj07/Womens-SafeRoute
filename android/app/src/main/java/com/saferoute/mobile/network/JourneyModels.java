@@ -109,4 +109,15 @@ public final class JourneyModels {
     public static class LocationIngestResultDto {
         public DeviationEvaluationDto deviationEvaluation;
     }
+
+    public static class GeocodingPlaceDto {
+        public String displayName;
+        public String shortName;
+        public double latitude;
+        public double longitude;
+        public String category;
+        public String type;
+        public String countryCode;
+        public String attribution;
+    }
 }

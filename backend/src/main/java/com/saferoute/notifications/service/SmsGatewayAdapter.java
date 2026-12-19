@@ -33,5 +33,9 @@ public interface SmsGatewayAdapter {
 
     SmsSendResult sendOtp(String normalizedPhone, String otp, UUID dispatchIdempotencyKey);
 
+    default SmsSendResult sendMessage(String normalizedPhone, String message, UUID dispatchIdempotencyKey) {
+        return sendOtp(normalizedPhone, message, dispatchIdempotencyKey);
+    }
+
     SmsSendResult queryStatus(UUID dispatchIdempotencyKey);
 }

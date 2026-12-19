@@ -12,6 +12,10 @@ import { SessionsPage } from './pages/SessionsPage';
 import { ContactsPage } from './pages/ContactsPage';
 import { RespondInvitationPage } from './pages/RespondInvitationPage';
 import { JourneyPage } from './pages/JourneyPage';
+import { JourneyHistoryPage } from './pages/JourneyHistoryPage';
+import { SosPage } from './pages/SosPage';
+import { SafetyObservationsPage } from './pages/SafetyObservationsPage';
+import { NotificationsPage } from './pages/NotificationsPage';
 import { RecipientSharePage } from './pages/RecipientSharePage';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { initializeWebSession } from './services/api';
@@ -37,6 +41,10 @@ export function App() {
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/journeys" element={<JourneyPage />} />
+          <Route path="/history" element={<JourneyHistoryPage />} />
+          <Route path="/sos" element={<SosPage />} />
+          <Route path="/safety" element={<SafetyObservationsPage />} />
+          <Route path="/notifications" element={<NotificationsPage />} />
           <Route path="/contacts" element={<ContactsPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/sessions" element={<SessionsPage />} />

@@ -31,9 +31,18 @@ public class DevMockSmsGatewayAdapter implements SmsGatewayAdapter {
 
     @Override
     public SmsSendResult sendOtp(String normalizedPhone, String otp, UUID dispatchIdempotencyKey) {
+        return simulateDispatch(dispatchIdempotencyKey, "OTP");
+    }
+
+    @Override
+    public SmsSendResult sendMessage(String normalizedPhone, String message, UUID dispatchIdempotencyKey) {
+        return simulateDispatch(dispatchIdempotencyKey, "SOS");
+    }
+
+    private SmsSendResult simulateDispatch(UUID dispatchIdempotencyKey, String kind) {
         return acceptedByIdempotencyKey.computeIfAbsent(dispatchIdempotencyKey, key -> {
             String msgId = "mock-msg-" + key.toString().substring(0, 8);
-            log.info("DevMockSmsGatewayAdapter simulated OTP dispatch (idempotencyKey={}, msgId={})", key, msgId);
+            log.info("DevMockSmsGatewayAdapter simulated {} dispatch (idempotencyKey={}, msgId={})", kind, key, msgId);
             return new SmsSendResult(
                     OutcomeType.DEFINITE_ACCEPTANCE,
                     TransportStage.PROVIDER_RESPONDED,

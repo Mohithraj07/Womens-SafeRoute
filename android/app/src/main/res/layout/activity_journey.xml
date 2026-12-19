@@ -21,13 +21,13 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Plan a balanced SafeRoute (45/35/20)"
+            android:text="Acquire GPS or search places to plan a balanced SafeRoute (45/35/20)"
             android:textSize="13sp" />
 
         <org.maplibre.android.maps.MapView
             android:id="@+id/mapView"
             android:layout_width="match_parent"
-            android:layout_height="240dp"
+            android:layout_height="220dp"
             android:layout_marginTop="12dp" />
 
         <TextView
@@ -37,10 +37,41 @@
             android:text="© OpenStreetMap contributors (ODbL) · Tiles via OpenFreeMap"
             android:textSize="11sp" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnUseCurrentLocation"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Use My Current GPS Location" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/etOriginSearch"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="Search starting place (press Search)"
+                android:imeOptions="actionSearch"
+                android:inputType="text" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSearchOrigin"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:text="Search" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
             android:orientation="horizontal">
 
             <EditText
@@ -49,8 +80,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:hint="Origin Lat"
-                android:inputType="numberDecimal|numberSigned"
-                android:text="12.9716" />
+                android:inputType="numberDecimal|numberSigned" />
 
             <EditText
                 android:id="@+id/etOriginLng"
@@ -58,8 +88,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:hint="Origin Lng"
-                android:inputType="numberDecimal|numberSigned"
-                android:text="77.5946" />
+                android:inputType="numberDecimal|numberSigned" />
         </LinearLayout>
 
         <LinearLayout
@@ -69,13 +98,35 @@
             android:orientation="horizontal">
 
             <EditText
+                android:id="@+id/etDestSearch"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="Search destination (press Search)"
+                android:imeOptions="actionSearch"
+                android:inputType="text" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSearchDest"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:text="Search" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal">
+
+            <EditText
                 android:id="@+id/etDestLat"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:hint="Dest Lat"
-                android:inputType="numberDecimal|numberSigned"
-                android:text="12.9780" />
+                android:inputType="numberDecimal|numberSigned" />
 
             <EditText
                 android:id="@+id/etDestLng"
@@ -83,9 +134,16 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:hint="Dest Lng"
-                android:inputType="numberDecimal|numberSigned"
-                android:text="77.6050" />
+                android:inputType="numberDecimal|numberSigned" />
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvGeocodingAttribution"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Place search powered by OpenStreetMap Nominatim (© OpenStreetMap contributors)."
+            android:textSize="11sp" />
 
         <TextView
             android:id="@+id/tvRoutesSummary"

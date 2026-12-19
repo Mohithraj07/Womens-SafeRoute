@@ -1,0 +1,151 @@
+{
+  "consoleErrors": [],
+  "network5xx": [],
+  "interactions": [
+    {
+      "name": "welcome_desktop",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "welcome_mobile_responsive",
+      "passed": true,
+      "detail": "noHorizontalOverflow=True"
+    },
+    {
+      "name": "register_valid_to_otp",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "verify_otp_valid",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "dashboard_loaded",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "profile_update_name",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "sessions_list_loaded",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "contact_created",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "contact_verified",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "consent_accepted",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "journey_calculated",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "journey_started",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "journey_cancelled",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "history_loaded",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "sos_112_disclaimer",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "sos_activated",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "sos_cancelled",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "notifications_loaded",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "safety_nonadmin_hides_admin_panel",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "logout_redirects",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "negative": [
+    {
+      "name": "register_invalid_inputs",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "verify_otp_invalid_000000",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "login_invalid_credentials",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "contact_invalid_phone",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "journey_empty_destination",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "screenshots": [
+    "01_welcome_desktop.png",
+    "02_welcome_mobile.png",
+    "03_register_validation_error.png",
+    "04_login_invalid.png",
+    "05_dashboard.png",
+    "06_profile_updated.png",
+    "07_sessions.png",
+    "08_contacts_verified_invited.png",
+    "09_consent_accepted.png",
+    "10_journey_routes.png",
+    "11_journey_active_shared.png",
+    "13_history.png",
+    "14_sos_active.png",
+    "15_notifications.png",
+    "16_safety_user.png",
+    "17_logged_out.png"
+  ]
+}

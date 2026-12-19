@@ -33,14 +33,25 @@ public class MainActivity extends AppCompatActivity {
         MaterialButton btnCall112 = findViewById(R.id.btnCall112);
 
         btnSignIn.setOnClickListener(v -> {
-            EncryptedTokenStore store = new EncryptedTokenStore(this);
-            Class<?> target = store.hasSession() ? ProfileActivity.class : LoginActivity.class;
+            Class<?> target = LoginActivity.class;
+            try {
+                EncryptedTokenStore store = new EncryptedTokenStore(this);
+                if (store.hasSession()) {
+                    target = ProfileActivity.class;
+                }
+            } catch (IllegalStateException ignored) {
+                target = LoginActivity.class;
+            }
             startActivity(new Intent(this, target));
         });
 
         btnCall112.setOnClickListener(v -> {
             Intent dialIntent = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:112"));
-            startActivity(dialIntent);
+            try {
+                startActivity(dialIntent);
+            } catch (android.content.ActivityNotFoundException ex) {
+                tvBackendStatus.setText("No dialer app available. Emergency number: 112");
+            }
         });
 
         checkBackendHealth();

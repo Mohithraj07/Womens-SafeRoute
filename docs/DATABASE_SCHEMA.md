@@ -18,3 +18,12 @@ Hibernate `ddl-auto` is set to `validate`. All timestamps use `TIMESTAMPTZ` in U
 - `user_devices` (`id UUID PK`, `user_id`, `device_name`, `device_type`, `device_identifier_hash`, `last_seen_at`, `revoked_at`, timestamps).
 - `refresh_tokens` (`id UUID PK`, `user_id`, `token_hash UNIQUE`, `token_family_id`, `device_id`, `expires_at`, `last_used_at`, `revoked_at`, `replaced_by_token_id`, timestamps).
 - `otp_verifications` (`id UUID PK`, `user_id`, `destination`, `purpose`, `otp_hash`, `expires_at`, `attempts`, `consumed_at`, `resend_available_at`, timestamps).
+
+---
+
+## V6 Migration (`V6__phase4_5_safety_sos_and_notifications.sql`)
+- `safety_factor_observations` extended with `verification_status`, `provenance`, `evidence_note`, `evidence_url`, `submitted_by_user_id`, `reviewed_by_user_id`, `reviewed_at`, `review_note`, and index `idx_safety_obs_geohash_status_exp`.
+- `sos_events`: Stores SOS activations (`ACTIVE`, `CANCELLED`, `RESOLVED`), optional GPS coordinates, `evidence_hold_id`, and timestamps.
+- `sos_notification_deliveries`: Per-contact, per-channel delivery tracking with unique `idempotency_key`, `status` (`MOCK_SENT`, `SENT`, `DELIVERED`, `FAILED`, etc.), `retry_count`, `next_retry_at`, and `confirmed_at`.
+- `user_push_tokens`: Stores active push tokens per user and platform.
+- `notification_dispatch_logs` extended with `sos_event_id`, `provider_message_id`, and `confirmed_at`.

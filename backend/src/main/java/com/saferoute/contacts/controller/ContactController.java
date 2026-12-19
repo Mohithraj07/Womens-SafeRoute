@@ -1,6 +1,7 @@
 package com.saferoute.contacts.controller;
 
 import com.saferoute.auth.dto.OtpDispatchResultDto;
+import com.saferoute.common.security.ClientIpResolver;
 import com.saferoute.common.dto.ApiResponse;
 import com.saferoute.contacts.dto.ConfirmContactOtpRequest;
 import com.saferoute.contacts.dto.ContactInvitationResultDto;
@@ -40,14 +41,17 @@ public class ContactController {
     private final EmergencyContactService contactService;
     private final ContactVerificationService verificationService;
     private final ContactInvitationService invitationService;
+    private final ClientIpResolver clientIpResolver;
 
     public ContactController(
             EmergencyContactService contactService,
             ContactVerificationService verificationService,
-            ContactInvitationService invitationService) {
+            ContactInvitationService invitationService,
+            ClientIpResolver clientIpResolver) {
         this.contactService = contactService;
         this.verificationService = verificationService;
         this.invitationService = invitationService;
+        this.clientIpResolver = clientIpResolver;
     }
 
     @PostMapping
@@ -155,7 +159,7 @@ public class ContactController {
     public ResponseEntity<ApiResponse<Void>> respondToInvitation(
             @Valid @RequestBody RespondInvitationRequest request,
             HttpServletRequest servletRequest) {
-        invitationService.respondToInvitation(request, servletRequest.getRemoteAddr());
+        invitationService.respondToInvitation(request, clientIpResolver.resolveClientIp(servletRequest));
         return ResponseEntity.ok(ApiResponse.ok("Your response has been recorded.", null));
     }
 }

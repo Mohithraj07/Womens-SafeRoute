@@ -39,6 +39,7 @@ import retrofit2.Response;
 public class JourneyTrackingForegroundService extends Service {
 
     public static final String CHANNEL_ID = "saferoute_journey_tracking";
+    public static final String CHANNEL_DEVIATION_ID = "saferoute_route_deviation";
     public static final String ACTION_START_TRACKING = "com.saferoute.mobile.START_TRACKING";
     public static final String ACTION_STOP_TRACKING = "com.saferoute.mobile.STOP_TRACKING";
     public static final String EXTRA_JOURNEY_ID = "extra_journey_id";
@@ -151,6 +152,12 @@ public class JourneyTrackingForegroundService extends Service {
                     }
                 } else if (response.code() == 401 || response.code() == 403) {
                     stopTrackingAndSelf();
+                } else if (response.code() >= 400 && response.code() < 500) {
+                    // Drop permanently rejected client payload so queue does not stall
+                    offlineBuffer.poll();
+                    if (!offlineBuffer.isEmpty()) {
+                        flushBuffer();
+                    }
                 }
             }
 
@@ -164,7 +171,7 @@ public class JourneyTrackingForegroundService extends Service {
     }
 
     private void notifyDeviation() {
-        Notification alert = new NotificationCompat.Builder(this, CHANNEL_ID)
+        Notification alert = new NotificationCompat.Builder(this, CHANNEL_DEVIATION_ID)
                 .setContentTitle("Route Deviation Detected")
                 .setContentText("3 consecutive readings exceeded the 75m SafeRoute corridor.")
                 .setSmallIcon(android.R.drawable.ic_dialog_alert)
@@ -207,9 +214,15 @@ public class JourneyTrackingForegroundService extends Service {
                     "Active Journey Tracking",
                     NotificationManager.IMPORTANCE_LOW
             );
+            NotificationChannel deviationChannel = new NotificationChannel(
+                    CHANNEL_DEVIATION_ID,
+                    "Route Deviation Alerts",
+                    NotificationManager.IMPORTANCE_HIGH
+            );
             NotificationManager manager = getSystemService(NotificationManager.class);
             if (manager != null) {
                 manager.createNotificationChannel(channel);
+                manager.createNotificationChannel(deviationChannel);
             }
         }
     }

@@ -133,6 +133,12 @@ export async function completeJourney(journeyId: string): Promise<JourneyDto> {
   return res.data.data;
 }
 
+export async function cancelJourney(journeyId: string): Promise<JourneyDto> {
+  const res = await apiClient.post<ApiResponse<JourneyDto>>(`/journeys/${journeyId}/cancel`);
+  if (!res.data.success || !res.data.data) throw new Error(res.data.message);
+  return res.data.data;
+}
+
 export async function ingestLocation(
   journeyId: string,
   payload: { latitude: number; longitude: number; accuracyMeters: number; speedMps?: number },

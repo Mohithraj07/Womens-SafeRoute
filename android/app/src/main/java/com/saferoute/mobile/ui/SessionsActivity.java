@@ -126,6 +126,11 @@ public class SessionsActivity extends AppCompatActivity {
                     redirectToLogin();
                     return;
                 }
+                if (!response.isSuccessful()) {
+                    tvSessionStatus.setText(com.saferoute.mobile.network.ApiErrorParser.extractMessage(
+                            response, "Failed to revoke session"));
+                    return;
+                }
                 loadSessions();
             }
 
@@ -146,6 +151,11 @@ public class SessionsActivity extends AppCompatActivity {
                             Response<AuthModels.ApiEnvelope<Void>> response) {
                         if (response.code() == 401) {
                             redirectToLogin();
+                            return;
+                        }
+                        if (!response.isSuccessful()) {
+                            tvSessionStatus.setText(com.saferoute.mobile.network.ApiErrorParser.extractMessage(
+                                    response, "Failed to revoke other sessions"));
                             return;
                         }
                         loadSessions();
@@ -176,6 +186,12 @@ public class SessionsActivity extends AppCompatActivity {
     }
 
     private void redirectToLogin() {
+        Intent stopSvc = new Intent(this, com.saferoute.mobile.service.JourneyTrackingForegroundService.class);
+        stopSvc.setAction(com.saferoute.mobile.service.JourneyTrackingForegroundService.ACTION_STOP_TRACKING);
+        try {
+            stopService(stopSvc);
+        } catch (Exception ignored) {
+        }
         tokenStore.clearTokens();
         Intent intent = new Intent(this, LoginActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

@@ -8,6 +8,7 @@ import com.saferoute.safety.dto.FacilitySignal;
 import com.saferoute.safety.dto.ScoredRouteDto;
 import com.saferoute.safety.dto.SegmentSafetyInput;
 import com.saferoute.safety.entity.SafetyFactorObservation;
+import com.saferoute.safety.entity.VerificationStatus;
 import com.saferoute.safety.repository.SafetyFactorObservationRepository;
 import com.saferoute.safety.service.SafetyScoreCalculator;
 import jakarta.annotation.PostConstruct;
@@ -89,34 +90,39 @@ public class RoutingService {
                 .map(p -> String.format(Locale.ROOT, "%.3f,%.3f", p.lat(), p.lng()))
                 .distinct()
                 .toList();
-        List<SafetyFactorObservation> observations = safetyRepository.findBySegmentGeohashIn(keys);
+        List<SafetyFactorObservation> observations = safetyRepository
+                .findBySegmentGeohashInAndVerificationStatusAndExpiresAtAfter(keys, VerificationStatus.APPROVED, now)
+                .stream()
+                .filter(obs -> obs.getVerificationStatus() == VerificationStatus.APPROVED
+                        && obs.getExpiresAt() != null
+                        && obs.getExpiresAt().isAfter(now))
+                .toList();
         if (observations.isEmpty()) {
             return List.of(SegmentSafetyInput.allUnknown(candidate.distanceMeters()));
         }
 
         double segLen = Math.max(1.0, candidate.distanceMeters() / observations.size());
         return observations.stream().map(obs -> {
-            boolean fresh = obs.getExpiresAt() != null && obs.getExpiresAt().isAfter(now);
             return new SegmentSafetyInput(
                     segLen,
-                    obs.getLightingScore(), fresh && obs.getLightingScore() != null,
-                    obs.getCctvScore(), fresh && obs.getCctvScore() != null,
+                    obs.getLightingScore(), obs.getLightingScore() != null,
+                    obs.getCctvScore(), obs.getCctvScore() != null,
                     new FacilitySignal(
                             obs.isPoliceVerified(),
                             obs.isPoliceOperational24x7(),
                             obs.isPolicePublicAccessible(),
                             obs.getPoliceDistanceMeters(),
-                            fresh
+                            true
                     ),
                     new FacilitySignal(
                             obs.isHospitalVerified(),
                             obs.isHospitalOperational24x7(),
                             obs.isHospitalPublicAccessible(),
                             obs.getHospitalDistanceMeters(),
-                            fresh
+                            true
                     ),
-                    obs.getPublicActivityScore(), fresh && obs.getPublicActivityScore() != null,
-                    obs.isSeriousHazard() && fresh,
+                    obs.getPublicActivityScore(), obs.getPublicActivityScore() != null,
+                    obs.isSeriousHazard(),
                     obs.getHazardDescription()
             );
         }).toList();

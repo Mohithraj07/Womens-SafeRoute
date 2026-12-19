@@ -22,6 +22,8 @@ export function SafeRouteMap({
 }: SafeRouteMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
+  const renderedLayerCountRef = useRef<number>(0);
+  const markersRef = useRef<maplibregl.Marker[]>([]);
   const [tileError, setTileError] = useState<string | null>(null);
   const tileConfig = getTileProviderConfig();
 
@@ -63,11 +65,18 @@ export function SafeRouteMap({
     if (!map) return;
 
     const renderRoutes = () => {
-      routes.forEach((route, idx) => {
+      const clearCount = Math.max(renderedLayerCountRef.current, routes.length);
+      for (let idx = 0; idx < clearCount; idx += 1) {
         const sourceId = `route-src-${idx}`;
         const layerId = `route-layer-${idx}`;
         if (map.getLayer(layerId)) map.removeLayer(layerId);
         if (map.getSource(sourceId)) map.removeSource(sourceId);
+      }
+      renderedLayerCountRef.current = routes.length;
+
+      routes.forEach((route, idx) => {
+        const sourceId = `route-src-${idx}`;
+        const layerId = `route-layer-${idx}`;
 
         try {
           const geometry = JSON.parse(route.routeGeometryGeoJson);
@@ -95,7 +104,24 @@ export function SafeRouteMap({
         }
       });
 
+      markersRef.current.forEach((m) => m.remove());
+      markersRef.current = [];
+      if (origin) {
+        markersRef.current.push(
+          new maplibregl.Marker({ color: '#10b981' }).setLngLat([origin.lng, origin.lat]).addTo(map),
+        );
+      }
+      if (destination) {
+        markersRef.current.push(
+          new maplibregl.Marker({ color: '#ef4444' }).setLngLat([destination.lng, destination.lat]).addTo(map),
+        );
+      }
       if (currentPosition) {
+        markersRef.current.push(
+          new maplibregl.Marker({ color: '#4f46e5' })
+            .setLngLat([currentPosition.lng, currentPosition.lat])
+            .addTo(map),
+        );
         map.flyTo({ center: [currentPosition.lng, currentPosition.lat], essential: true });
       } else if (origin) {
         map.flyTo({ center: [origin.lng, origin.lat], essential: true });
