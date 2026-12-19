@@ -89,6 +89,7 @@ public final class JourneyModels {
         public boolean hazardWarningRequired;
         public boolean hazardExcluded;
         public String missingDataIndicators;
+        public String safetyDisclaimer;
         public boolean selected;
     }
 

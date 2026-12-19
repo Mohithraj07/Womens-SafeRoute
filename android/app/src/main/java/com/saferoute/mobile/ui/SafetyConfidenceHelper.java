@@ -16,4 +16,23 @@ public final class SafetyConfidenceHelper {
         }
         return "Supported by recent observations (comparative estimate only; not a safety guarantee).";
     }
+
+    public static String describeConfidenceDetail(
+            double confidenceScore,
+            String missingDataIndicators,
+            String safetyDisclaimer) {
+        StringBuilder sb = new StringBuilder();
+        if (Double.isNaN(confidenceScore) || confidenceScore <= 0.0) {
+            sb.append("INSUFFICIENT SAFETY DATA: Ranked by time/distance only on neutral 50.0 baseline; not verified safe.");
+        } else {
+            sb.append(describeConfidence(confidenceScore));
+        }
+        if (missingDataIndicators != null && !missingDataIndicators.trim().isEmpty()) {
+            sb.append("\nMissing: ").append(missingDataIndicators.trim());
+        }
+        if (safetyDisclaimer != null && !safetyDisclaimer.trim().isEmpty() && confidenceScore > 0.0) {
+            sb.append("\n").append(safetyDisclaimer.trim());
+        }
+        return sb.toString();
+    }
 }

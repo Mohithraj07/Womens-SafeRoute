@@ -132,10 +132,14 @@ public class JourneyActivity extends AppCompatActivity {
                             tvJourneyStatus.setText("Journey Planned (" + detail.journey.status + ")");
                             if (detail.routes != null && !detail.routes.isEmpty()) {
                                 JourneyModels.JourneyRouteDto top = detail.routes.get(0);
-                                String confMsg = SafetyConfidenceHelper.describeConfidence(top.confidenceScore);
-                                String hazardMsg = top.hazardWarningRequired ? " | HAZARD WARNING" : "";
+                                String confMsg = SafetyConfidenceHelper.describeConfidenceDetail(
+                                        top.confidenceScore, top.missingDataIndicators, top.safetyDisclaimer);
+                                String hazardMsg = top.hazardWarningRequired
+                                        ? (top.hazardExcluded ? " | HAZARD WARNING (EXCLUDED)" : " | HAZARD WARNING")
+                                        : "";
                                 tvRoutesSummary.setText(String.format(
-                                        "Top Route: Score %.2f | Est. Safety %.2f | Conf %.0f%% | %.0fm%s\n%s",
+                                        "Top Route (1 of %d): Score %.2f | Est. Safety %.2f | Conf %.0f%% | %.0fm%s\n%s",
+                                        detail.routes.size(),
                                         top.balancedScore, top.rawSafetyScore, top.confidenceScore * 100,
                                         top.distanceMeters, hazardMsg, confMsg));
                             }

@@ -19,6 +19,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /**
  * Self-hosted GraphHopper routing adapter backed by OpenStreetMap data.
@@ -28,6 +29,7 @@ import java.util.Locale;
 public class GraphHopperRoutingAdapter implements RoutingProvider {
 
     private static final Logger log = LoggerFactory.getLogger(GraphHopperRoutingAdapter.class);
+    private static final Set<String> SUPPORTED_PROFILES = Set.of("foot", "car");
 
     private final String baseUrl;
     private final long timeoutMs;
@@ -56,12 +58,30 @@ public class GraphHopperRoutingAdapter implements RoutingProvider {
 
     @Override
     public List<RouteCandidate> calculateRoutes(RouteCalculationRequest request) {
+        if (!Double.isFinite(request.originLat()) || !Double.isFinite(request.originLng())
+                || !Double.isFinite(request.destinationLat()) || !Double.isFinite(request.destinationLng())) {
+            throw new IllegalArgumentException("Route coordinates must be finite numbers");
+        }
+        if (Double.compare(request.originLat(), request.destinationLat()) == 0
+                && Double.compare(request.originLng(), request.destinationLng()) == 0) {
+            throw new IllegalArgumentException("Origin and destination coordinates must differ");
+        }
         String profile = (request.profile() == null || request.profile().isBlank())
                 ? defaultProfile : request.profile().trim().toLowerCase(Locale.ROOT);
+        if (!SUPPORTED_PROFILES.contains(profile)) {
+            throw new IllegalArgumentException("Unsupported routing profile: " + profile + " (supported: foot, car)");
+        }
         int maxAlts = (request.maxAlternatives() != null && request.maxAlternatives() > 0)
                 ? Math.min(3, request.maxAlternatives()) : 3;
 
-        String url = String.format(Locale.ROOT,
+        String url = maxAlts == 1
+                ? String.format(Locale.ROOT,
+                "%s/route?point=%.6f,%.6f&point=%.6f,%.6f&profile=%s&points_encoded=false",
+                baseUrl,
+                request.originLat(), request.originLng(),
+                request.destinationLat(), request.destinationLng(),
+                profile)
+                : String.format(Locale.ROOT,
                 "%s/route?point=%.6f,%.6f&point=%.6f,%.6f&profile=%s&points_encoded=false&algorithm=alternative_route&alternative_route.max_paths=%d",
                 baseUrl,
                 request.originLat(), request.originLng(),
@@ -81,7 +101,8 @@ public class GraphHopperRoutingAdapter implements RoutingProvider {
                 throw new ServiceUnavailableException("Routing engine returned error status " + response.statusCode());
             }
 
-            return parseResponse(response.body(), profile);
+            List<RouteCandidate> candidates = parseResponse(response.body(), profile);
+            return candidates.size() > maxAlts ? candidates.subList(0, maxAlts) : candidates;
         } catch (ServiceUnavailableException ex) {
             throw ex;
         } catch (Exception ex) {

@@ -39,6 +39,9 @@ public class SafetyScoreCalculator {
     public static final String SAFETY_DISCLAIMER =
             "Estimated comparative safety score based on available indicators; not a guarantee of personal safety.";
 
+    public static final String INSUFFICIENT_SAFETY_DISCLAIMER =
+            "INSUFFICIENT SAFETY DATA (confidence 0.0): Route ranked by travel time and distance only using neutral 50.0 safety baseline; not verified safe.";
+
     public record RouteSafetyEvaluation(
             double rawSafetyScore,
             double confidenceScore,
@@ -127,7 +130,7 @@ public class SafetyScoreCalculator {
                     hazardWarning,
                     hazardExcluded,
                     eval.missingDataIndicators(),
-                    SAFETY_DISCLAIMER
+                    eval.confidenceScore() <= 0.0 ? INSUFFICIENT_SAFETY_DISCLAIMER : SAFETY_DISCLAIMER
             ));
         }
 

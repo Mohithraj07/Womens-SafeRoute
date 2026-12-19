@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { getTileProviderConfig } from '../config/mapConfig';
 import { JourneyRouteDto } from '../services/journeysApi';
@@ -28,6 +29,7 @@ export function SafeRouteMap({
     if (!containerRef.current || mapRef.current) return;
 
     try {
+      maplibregl.setWorkerUrl(maplibreWorkerUrl);
       const map = new maplibregl.Map({
         container: containerRef.current,
         style: tileConfig.styleUrl,

@@ -35,6 +35,7 @@ class SafetyScoreCalculatorTest {
         assertEquals(77.50, r.balancedScore());
         assertEquals(0.00, r.confidenceScore());
         assertFalse(r.missingDataIndicators().isEmpty());
+        assertEquals(SafetyScoreCalculator.INSUFFICIENT_SAFETY_DISCLAIMER, r.safetyDisclaimer());
     }
 
     @Test
@@ -66,6 +67,7 @@ class SafetyScoreCalculatorTest {
         assertEquals(100.00, results.get(0).rawSafetyScore());
         assertEquals(1.00, results.get(0).confidenceScore());
         assertEquals(100.00, results.get(0).balancedScore());
+        assertEquals(SafetyScoreCalculator.SAFETY_DISCLAIMER, results.get(0).safetyDisclaimer());
 
         assertEquals(1, results.get(1).candidateIndex());
         // 50 + 50 * (0.35*(-1) + 0.15*(-1)) = 25.00

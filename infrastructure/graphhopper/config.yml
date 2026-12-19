@@ -1,17 +1,21 @@
 graphhopper:
   datareader.file: /data/osm/india-region.osm.pbf
   graph.location: /data/graph-cache
+
   profiles:
     - name: foot
-      weighting: shortest
-      turn_costs:
-        vehicle_types: [foot]
+      custom_model_files: [foot.json]
+
     - name: car
-      weighting: fastest
-      turn_costs:
-        vehicle_types: [motorcar]
-  routing.ch.disabling_allowed: true
+      custom_model_files: [car.json]
+
+  graph.encoded_values: car_access|block_private=false, car_average_speed, road_access, foot_access, foot_priority, foot_average_speed, foot_road_access, hike_rating, mtb_rating, country, road_class
+
+  profiles_ch: []
+  profiles_lm: []
+
   import.osm.ignored_highways: ""
+
 server:
   application_connectors:
     - type: http

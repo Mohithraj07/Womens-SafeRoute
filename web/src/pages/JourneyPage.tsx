@@ -311,6 +311,11 @@ export function JourneyPage() {
                       <div className="mt-1 text-xs text-slate-500">
                         Data Confidence: {Math.round(r.confidenceScore * 100)}% ({r.providerName})
                       </div>
+                      {r.confidenceScore <= 0 && (
+                        <div className="mt-1.5 inline-block rounded-md bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900">
+                          Insufficient safety data — ranked by time/distance only
+                        </div>
+                      )}
                       {(() => {
                         const conf = describeSafetyConfidence(r.confidenceScore, r.missingDataIndicators);
                         return (
