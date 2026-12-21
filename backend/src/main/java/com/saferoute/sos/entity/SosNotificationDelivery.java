@@ -57,6 +57,9 @@ public class SosNotificationDelivery extends BaseEntity {
     @Column(name = "confirmed_at")
     private OffsetDateTime confirmedAt;
 
+    @Column(name = "read_at")
+    private OffsetDateTime readAt;
+
     public UUID getSosEventId() {
         return sosEventId;
     }
@@ -167,5 +170,13 @@ public class SosNotificationDelivery extends BaseEntity {
 
     public void setConfirmedAt(OffsetDateTime confirmedAt) {
         this.confirmedAt = confirmedAt;
+    }
+
+    public OffsetDateTime getReadAt() {
+        return readAt;
+    }
+
+    public void setReadAt(OffsetDateTime readAt) {
+        this.readAt = readAt;
     }
 }

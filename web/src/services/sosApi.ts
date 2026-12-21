@@ -70,6 +70,7 @@ export interface NotificationHistoryItemDto {
   sanitizedErrorCode: string | null;
   retryCount: number;
   confirmedAt: string | null;
+  readAt?: string | null;
   createdAt: string;
 }
 
@@ -149,4 +150,30 @@ export async function getNotificationHistory(): Promise<NotificationHistoryItemD
     '/notifications/history',
   );
   return res.data.data || [];
+}
+
+export async function getUnreadNotificationCount(): Promise<number> {
+  const res = await apiClient.get<ApiResponse<number>>(
+    '/notifications/unread-count',
+  );
+  return res.data.data ?? 0;
+}
+
+export async function markNotificationAsRead(
+  notificationId: string,
+): Promise<NotificationHistoryItemDto> {
+  const res = await apiClient.post<ApiResponse<NotificationHistoryItemDto>>(
+    `/notifications/${notificationId}/read`,
+  );
+  if (!res.data.success || !res.data.data) {
+    throw new Error(res.data.message || 'Failed to mark notification as read');
+  }
+  return res.data.data;
+}
+
+export async function markAllNotificationsAsRead(): Promise<number> {
+  const res = await apiClient.post<ApiResponse<number>>(
+    '/notifications/read-all',
+  );
+  return res.data.data ?? 0;
 }

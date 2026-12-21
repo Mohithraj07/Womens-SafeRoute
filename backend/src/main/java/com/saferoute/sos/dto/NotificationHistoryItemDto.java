@@ -16,6 +16,7 @@ public record NotificationHistoryItemDto(
         String sanitizedErrorCode,
         int retryCount,
         OffsetDateTime confirmedAt,
+        OffsetDateTime readAt,
         OffsetDateTime createdAt
 ) {
 }

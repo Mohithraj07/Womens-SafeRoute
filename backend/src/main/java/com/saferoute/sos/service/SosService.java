@@ -310,20 +310,46 @@ public class SosService {
     public List<NotificationHistoryItemDto> getNotificationHistory(UUID userId) {
         return deliveryRepository.findByUserIdOrderByCreatedAtDesc(userId)
                 .stream()
-                .map(d -> new NotificationHistoryItemDto(
-                        d.getId(),
-                        d.getSosEventId(),
-                        d.getContactName(),
-                        d.getChannel(),
-                        d.getDestinationMasked(),
-                        d.getStatus(),
-                        d.getProviderName(),
-                        d.getSanitizedErrorCode(),
-                        d.getRetryCount(),
-                        d.getConfirmedAt(),
-                        d.getCreatedAt()
-                ))
+                .map(this::toNotificationHistoryItem)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public long getUnreadNotificationCount(UUID userId) {
+        return deliveryRepository.countByUserIdAndReadAtIsNull(userId);
+    }
+
+    @Transactional
+    public NotificationHistoryItemDto markNotificationAsRead(UUID userId, UUID notificationId) {
+        SosNotificationDelivery delivery = deliveryRepository.findByIdAndUserId(notificationId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Notification not found"));
+        if (delivery.getReadAt() == null) {
+            delivery.setReadAt(OffsetDateTime.now(ZoneOffset.UTC));
+            delivery = deliveryRepository.save(delivery);
+        }
+        return toNotificationHistoryItem(delivery);
+    }
+
+    @Transactional
+    public int markAllNotificationsAsRead(UUID userId) {
+        return deliveryRepository.markAllAsReadByUserId(userId, OffsetDateTime.now(ZoneOffset.UTC));
+    }
+
+    private NotificationHistoryItemDto toNotificationHistoryItem(SosNotificationDelivery d) {
+        return new NotificationHistoryItemDto(
+                d.getId(),
+                d.getSosEventId(),
+                d.getContactName(),
+                d.getChannel(),
+                d.getDestinationMasked(),
+                d.getStatus(),
+                d.getProviderName(),
+                d.getSanitizedErrorCode(),
+                d.getRetryCount(),
+                d.getConfirmedAt(),
+                d.getReadAt(),
+                d.getCreatedAt()
+        );
     }
 
     private SosNotificationDelivery dispatchChannel(

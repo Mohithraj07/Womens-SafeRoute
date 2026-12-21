@@ -3,6 +3,9 @@ package com.saferoute.sos.repository;
 import com.saferoute.sos.entity.SosDeliveryStatus;
 import com.saferoute.sos.entity.SosNotificationDelivery;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -26,4 +29,12 @@ public interface SosNotificationDeliveryRepository extends JpaRepository<SosNoti
     );
 
     List<SosNotificationDelivery> findByUserIdOrderByCreatedAtDesc(UUID userId);
+
+    Optional<SosNotificationDelivery> findByIdAndUserId(UUID id, UUID userId);
+
+    long countByUserIdAndReadAtIsNull(UUID userId);
+
+    @Modifying
+    @Query("UPDATE SosNotificationDelivery d SET d.readAt = :now WHERE d.userId = :userId AND d.readAt IS NULL")
+    int markAllAsReadByUserId(@Param("userId") UUID userId, @Param("now") OffsetDateTime now);
 }

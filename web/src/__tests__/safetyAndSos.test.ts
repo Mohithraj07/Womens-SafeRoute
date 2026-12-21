@@ -14,6 +14,9 @@ import {
   getEmergencyResources,
   getNotificationHistory,
   getSosHistory,
+  getUnreadNotificationCount,
+  markAllNotificationsAsRead,
+  markNotificationAsRead,
   resolveSos,
   retrySosDeliveries,
 } from '../services/sosApi';
@@ -161,12 +164,32 @@ describe('Phase 8 Safety Observations & SOS API Clients', () => {
     getSpy.mockResolvedValueOnce({
       data: {
         success: true,
-        data: [{ id: 'n-1', sosEventId: 'sos-1', status: 'MOCK_SENT' }],
+        data: [{ id: 'n-1', sosEventId: 'sos-1', status: 'MOCK_SENT', readAt: null }],
       },
     });
     const notifications = await getNotificationHistory();
     expect(notifications).toHaveLength(1);
     expect(getSpy).toHaveBeenCalledWith('/notifications/history');
+
+    getSpy.mockResolvedValueOnce({ data: { success: true, data: 1 } });
+    const unread = await getUnreadNotificationCount();
+    expect(unread).toBe(1);
+    expect(getSpy).toHaveBeenCalledWith('/notifications/unread-count');
+
+    postSpy.mockResolvedValueOnce({
+      data: {
+        success: true,
+        data: { id: 'n-1', sosEventId: 'sos-1', status: 'MOCK_SENT', readAt: '2026-12-21T07:30:00Z' },
+      },
+    });
+    const readItem = await markNotificationAsRead('n-1');
+    expect(readItem.readAt).toBe('2026-12-21T07:30:00Z');
+    expect(postSpy).toHaveBeenCalledWith('/notifications/n-1/read');
+
+    postSpy.mockResolvedValueOnce({ data: { success: true, data: 1 } });
+    const markedAll = await markAllNotificationsAsRead();
+    expect(markedAll).toBe(1);
+    expect(postSpy).toHaveBeenCalledWith('/notifications/read-all');
   });
 
   it('throws descriptive error when API responds with success=false', async () => {

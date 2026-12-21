@@ -111,6 +111,34 @@ public class SosController {
                 "Notification history fetched", sosService.getNotificationHistory(userId)));
     }
 
+    @GetMapping("/api/v1/notifications/unread-count")
+    @PreAuthorize("hasAnyRole('USER','MODERATOR','ADMIN')")
+    @Operation(summary = "Get unread notification count for authenticated user")
+    public ResponseEntity<ApiResponse<Long>> getUnreadNotificationCount(
+            @AuthenticationPrincipal UUID userId) {
+        return ResponseEntity.ok(ApiResponse.ok(
+                "Unread notification count fetched", sosService.getUnreadNotificationCount(userId)));
+    }
+
+    @PostMapping("/api/v1/notifications/{notificationId}/read")
+    @PreAuthorize("hasAnyRole('USER','MODERATOR','ADMIN')")
+    @Operation(summary = "Mark a notification as read for authenticated user")
+    public ResponseEntity<ApiResponse<NotificationHistoryItemDto>> markNotificationAsRead(
+            @AuthenticationPrincipal UUID userId,
+            @PathVariable UUID notificationId) {
+        return ResponseEntity.ok(ApiResponse.ok(
+                "Notification marked as read", sosService.markNotificationAsRead(userId, notificationId)));
+    }
+
+    @PostMapping("/api/v1/notifications/read-all")
+    @PreAuthorize("hasAnyRole('USER','MODERATOR','ADMIN')")
+    @Operation(summary = "Mark all notifications as read for authenticated user")
+    public ResponseEntity<ApiResponse<Integer>> markAllNotificationsAsRead(
+            @AuthenticationPrincipal UUID userId) {
+        return ResponseEntity.ok(ApiResponse.ok(
+                "All notifications marked as read", sosService.markAllNotificationsAsRead(userId)));
+    }
+
     @PostMapping("/api/v1/notifications/push-token")
     @PreAuthorize("hasAnyRole('USER','MODERATOR','ADMIN')")
     @Operation(summary = "Register or refresh a device push notification token")

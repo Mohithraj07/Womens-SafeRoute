@@ -62,6 +62,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -375,5 +376,32 @@ class SosServiceAndControllerTest {
         assertTrue(response.resources().stream().anyMatch(r -> "181".equals(r.number())));
         assertTrue(response.resources().stream().anyMatch(r -> "1091".equals(r.number())));
         assertTrue(response.resources().stream().anyMatch(r -> "108".equals(r.number())));
+    }
+
+    @Test
+    void notificationUnreadCountAndMarkReadRespectUserOwnership() {
+        UUID notifId = UUID.randomUUID();
+        UUID otherUserId = UUID.randomUUID();
+        SosNotificationDelivery delivery = new SosNotificationDelivery();
+        delivery.setId(notifId);
+        delivery.setSosEventId(UUID.randomUUID());
+        delivery.setUserId(userId);
+        delivery.setContactName("Mother");
+        delivery.setChannel("SMS");
+        delivery.setDestinationMasked("+91******9999");
+        delivery.setStatus(SosDeliveryStatus.MOCK_SENT);
+        delivery.setProviderName("dev-mock-sms");
+
+        when(deliveryRepository.countByUserIdAndReadAtIsNull(userId)).thenReturn(1L);
+        when(deliveryRepository.findByIdAndUserId(notifId, userId)).thenReturn(Optional.of(delivery));
+        when(deliveryRepository.findByIdAndUserId(notifId, otherUserId)).thenReturn(Optional.empty());
+        when(deliveryRepository.save(any(SosNotificationDelivery.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(deliveryRepository.markAllAsReadByUserId(eq(userId), any())).thenReturn(1);
+
+        assertEquals(1L, sosService.getUnreadNotificationCount(userId));
+        var updated = sosService.markNotificationAsRead(userId, notifId);
+        assertNotNull(updated.readAt());
+        assertThrows(ResourceNotFoundException.class, () -> sosService.markNotificationAsRead(otherUserId, notifId));
+        assertEquals(1, sosService.markAllNotificationsAsRead(userId));
     }
 }
